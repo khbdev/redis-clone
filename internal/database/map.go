@@ -8,20 +8,18 @@ import (
 
 
 
-var Memory = make(map[string]string)
 
 
 type Data struct {
   memory map[string]string
-  mu sync.Mutex
+  mu sync.RWMutex
 }
 
-func NewData() *Data{
+func NewData() *Data {
 	return &Data{
-		memory: Memory,
+		memory: make(map[string]string),
 	}
 }
-
 
 
 func (d *Data) Set(key string, data model.Data) error {
@@ -31,11 +29,13 @@ func (d *Data) Set(key string, data model.Data) error {
 	return  nil
 }
 
-func (d *Data) Get(key string) (model.Data) {
-		d.mu.Lock()
-	defer d.mu.Unlock()
-	 data := d.memory[key]
-	return  model.Data{Value: data}
+
+func (d *Data) Get(key string) (model.Data, bool) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	val, ok := d.memory[key]
+	return model.Data{Value: val}, ok
 }
 
 func (d *Data) Del(key string) error {

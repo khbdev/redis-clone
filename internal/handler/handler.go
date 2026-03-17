@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"redis-clone/internal/domain"
 	"redis-clone/internal/model"
 	"strings"
@@ -50,7 +51,10 @@ func (h *Handler) Handle(input string) string {
 		}
 
 		key := parts[1]
-		value := h.database.Get(key)
+		value, ok := h.database.Get(key)
+		if ok {
+			fmt.Println(ok)
+		}
 		return value.Value
 
 
